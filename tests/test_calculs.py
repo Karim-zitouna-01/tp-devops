@@ -19,3 +19,14 @@ def test_remise_de_10_pourcent():
 def test_montant_negatif_refuse():
     with pytest.raises(ValueError):           # le code doit lever une erreur
         calculer_tva(-5)
+
+
+@pytest.mark.parametrize("pourcentage", [-1, 101])
+def test_remise_hors_bornes_refusee(pourcentage):
+    with pytest.raises(ValueError):           # une remise doit rester entre 0 et 100 %
+        appliquer_remise(100, pourcentage)
+
+
+def test_remise_totale_et_nulle():
+    assert appliquer_remise(80, 0) == 80.0    # bornes incluses
+    assert appliquer_remise(80, 100) == 0.0

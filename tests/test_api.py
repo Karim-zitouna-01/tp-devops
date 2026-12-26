@@ -30,3 +30,15 @@ def test_produit_inexistant():
 
 def test_prix_negatif_refuse():
     assert client.post("/produits", json={"nom": "X", "prix_ht": -1}).status_code == 422
+
+
+def test_accueil_indique_version_et_hote():
+    corps = client.get("/").json()
+    assert corps["message"] == "API Catalogue opérationnelle"
+    assert {"version", "hote"} <= corps.keys()
+
+
+def test_liste_contient_le_produit_cree():
+    cree = client.post("/produits", json={"nom": "Souris", "prix_ht": 20, "stock": 5}).json()
+    noms = [p["nom"] for p in client.get("/produits").json()]
+    assert cree["nom"] in noms
