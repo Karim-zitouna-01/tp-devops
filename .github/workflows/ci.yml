@@ -13,14 +13,17 @@ jobs:
   test:
     name: Lint et tests
     runs-on: ubuntu-latest                # machine virtuelle neuve fournie par GitHub
+    strategy:                             # BONUS : matrice -> un job par version de Python, en parallèle
+      matrix:
+        python-version: ['3.11', '3.12']
     steps:
       - name: Récupérer le code
         uses: actions/checkout@v4         # clone le dépôt dans la machine virtuelle
 
-      - name: Installer Python 3.11
+      - name: Installer Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'          # entre guillemets ! (sinon 3.10 serait lu 3.1)
+          python-version: ${{ matrix.python-version }}   # '3.11' entre guillemets ! (sinon 3.10 serait lu 3.1)
           cache: pip                      # réutilise les paquets d'une exécution à l'autre
 
       - name: Installer les dépendances
@@ -30,7 +33,8 @@ jobs:
         run: flake8 app/ tests/ --max-line-length=120
 
       - name: Tests unitaires et d'intégration
-        run: pytest tests/ -v --cov=app --cov-report=term-missing
+        # BONUS : --cov-fail-under=80 -> le pipeline échoue si moins de 80 % du code est couvert
+        run: pytest tests/ -v --cov=app --cov-report=term-missing --cov-fail-under=80
 
   # ---------------------------------------------------------------- job 2 : déploiement continu
   deploy:
@@ -41,6 +45,8 @@ jobs:
     environment: staging                  # environnement visible dans GitHub (historique)
     steps:
       - uses: actions/checkout@v4
+      - name: Construire l'image Docker (TP 2)
+        run: docker build -t tp-api:${{ github.sha }} .   # vérifie que le Dockerfile est toujours valide
       - name: Simuler un déploiement
         run: |
           echo "Déploiement de la version ${{ github.sha }} vers l'environnement de staging..."
