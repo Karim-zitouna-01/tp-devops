@@ -29,7 +29,7 @@ tp-devops/
 ```bash
 python -m venv .venv && source .venv/bin/activate   # Windows : .venv\Scripts\activate
 pip install -r requirements.txt
-pytest tests/ -v                                     # 8 tests
+pytest tests/ -v                                     # 13 tests
 uvicorn app.main:app --reload                        # http://127.0.0.1:8000/docs
 ```
 
